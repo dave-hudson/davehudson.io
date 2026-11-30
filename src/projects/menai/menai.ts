@@ -76,7 +76,7 @@ export function projectMenaiPage(): VNode {
                                 h('li', {}, h('strong', {}, 'Compiled'), ': source is compiled through five internal representations to register-based bytecode, with an optimising pipeline in between'),
                                 h('li', {}, h('strong', {}, 'Strict typing where it matters'), ': values are dynamically typed, but every operation is type-specific and there is no implicit coercion'),
                                 h('li', {}, h('strong', {}, 'Precision over convenience'), ': ',
-                                    h('code', {}, 'integer+'), ', ', h('code', {}, 'float+'), ' and ', h('code', {}, 'complex+'),
+                                    h('code', {}, 'integer+'), ' and ', h('code', {}, 'float+'),
                                     ' rather than one overloaded ', h('code', {}, '+'), '; no truthiness; no coercion.  This is the single biggest difference from a human-focused language, and it turns out to produce very robust generated code'),
                                 h('li', {}, h('strong', {}, 'First-class functions'), ': lambdas, closures, higher-order functions, and tail call optimisation so recursion can be used as a loop'),
                                 h('li', {}, h('strong', {}, 'Homoiconicity'), ': code and data share the same s-expression representation'),
@@ -97,7 +97,6 @@ export function projectMenaiPage(): VNode {
                                 [
                                     ['integer', 'Arbitrary-precision integer. Small values are held inline and large ones are boxed, but that is an implementation detail hidden behind one type.'],
                                     ['float', 'IEEE 754 double precision. NaN, infinities and denormals are all values of this type; there is no literal syntax for them.'],
-                                    ['complex', 'Double-precision real and imaginary parts. No ordering; use complex-abs for magnitude comparisons.'],
                                     ['string', 'Immutable Unicode text. Ordering is codepoint order, not locale collation.'],
                                     ['boolean', '#t and #f. There is no truthiness: a condition must be a boolean.'],
                                     ['none', '#none, the explicit absence of a value, distinct from #f and not usable as a condition.'],
@@ -111,6 +110,19 @@ export function projectMenaiPage(): VNode {
                                     ['enumtype / enum', 'A closed set of named variants, compared for identity only. A match over variants compiles to a jump table.'],
                                     ['function', 'First-class closure with lexical scope.']
                                 ]
+                            ),
+                            h('p', {},
+                                'The numeric types are ',
+                                h('code', {}, 'integer'),
+                                ' and ',
+                                h('code', {}, 'float'),
+                                '.  Complex numbers are not a language type: the ',
+                                h('code', {}, 'complex'),
+                                ' standard library module supplies them as a struct of two floats, with ',
+                                'its own arithmetic and its own ',
+                                h('code', {}, '"3+4j"'),
+                                ' text form.  A capability that can be built from the language types is ',
+                                'a library, so it costs an import rather than widening the value model.'
                             ),
                             h('p', {},
                                 'The type system is checked at runtime rather than by inference, and there is no ' +
@@ -568,23 +580,25 @@ export function projectMenaiPage(): VNode {
                             table(
                                 ['Modules', 'What they do'],
                                 [
-                                    ['json-decode, json-encode', 'Read and write JSON'],
+                                    ['base64-decode, base64-encode', 'Standard and URL-safe Base64, padded and unpadded'],
+                                    ['bmp-decode, bmp-encode', 'Uncompressed 24-bit and 32-bit BMP'],
+                                    ['complex', 'Complex arithmetic over a struct of two floats: add, sub, mul, div, neg, abs, exp, log, log10, logn, sqrt, the trigonometric functions, and the "3+4j" text form'],
                                     ['csv-decode, csv-encode', 'Read and write RFC 4180 CSV, as a table of rows and fields that is O(1) in both directions'],
-                                    ['xml-decode, xml-encode', 'Read and write XML'],
+                                    ['deflate-compress, deflate-decompress', 'Raw DEFLATE streams (RFC 1951)'],
+                                    ['docx-decode, docx-encode', 'WordprocessingML packages: a ZIP of XML parts, decoded into a value tree and back'],
+                                    ['gzip-compress, gzip-decompress', 'gzip streams (RFC 1952)'],
                                     ['html-decode, html-encode', 'Parse HTML into the same element tree XML produces, and serialise it back; handles void elements, omitted end tags and raw text'],
+                                    ['jpeg-decode, jpeg-encode', 'Baseline sequential JPEG, decoded to RGB pixels and encoded at a fixed high quality'],
+                                    ['json-decode, json-encode', 'Read and write JSON'],
+                                    ['png-decode, png-encode', 'Non-interlaced 8-bit PNG, normalised to RGB or RGBA'],
+                                    ['pptx-decode, pptx-encode', 'PresentationML packages'],
                                     ['regexp', 'Compile a pattern and search, capture, split or replace within strings'],
                                     ['stats', 'Descriptive statistics over a column of floats: mean, median, mode, variance, quantiles, histograms, correlation and linear fit'],
-                                    ['base64-decode, base64-encode', 'Standard and URL-safe Base64, padded and unpadded'],
-                                    ['zip-entries, zip-extract, zip-create', 'Read a ZIP central directory, decompress entries, build archives'],
-                                    ['tar-entries, tar-extract, tar-create', 'Read tar entry headers, extract entries, build POSIX ustar archives'],
-                                    ['gzip-compress, gzip-decompress', 'gzip streams (RFC 1952)'],
-                                    ['zlib-compress, zlib-decompress', 'zlib streams (RFC 1950)'],
-                                    ['deflate-compress, deflate-decompress', 'Raw DEFLATE streams (RFC 1951)'],
-                                    ['png-decode, png-encode', 'Non-interlaced 8-bit PNG, normalised to RGB or RGBA'],
-                                    ['bmp-decode, bmp-encode', 'Uncompressed 24-bit and 32-bit BMP'],
-                                    ['docx-decode, docx-encode', 'WordprocessingML packages: a ZIP of XML parts, decoded into a value tree and back'],
+                                    ['tar-create, tar-entries, tar-extract', 'Read tar entry headers, extract entries, build POSIX ustar archives'],
                                     ['xlsx-decode, xlsx-encode', 'SpreadsheetML packages'],
-                                    ['pptx-decode, pptx-encode', 'PresentationML packages']
+                                    ['xml-decode, xml-encode', 'Read and write XML'],
+                                    ['zip-create, zip-entries, zip-extract', 'Read a ZIP central directory, decompress entries, build archives'],
+                                    ['zlib-compress, zlib-decompress', 'zlib streams (RFC 1950)']
                                 ]
                             ),
                             h('p', {},
@@ -608,7 +622,12 @@ export function projectMenaiPage(): VNode {
                                 h('code', {}, 'split'),
                                 ' and ',
                                 h('code', {}, 'replace'),
-                                ' alongside its compiled-pattern type.'
+                                ' alongside its compiled-pattern type.  ',
+                                h('code', {}, 'complex'),
+                                ' has the same shape: it exports the type it constructs and its ',
+                                'arithmetic operations under bare names, so ',
+                                h('code', {}, '((:: complex mul) z z)'),
+                                ' squares a value.'
                             ),
                             h('p', {},
                                 'The codecs are capture layers rather than document models.  Decoding captures ' +
@@ -617,7 +636,9 @@ export function projectMenaiPage(): VNode {
                                 'resolved away — and encoding puts it back, which gives a value round-trip.  A ' +
                                 'semantic document model, with headings, paragraphs, runs and resolved styles, ' +
                                 'is deliberately not part of any codec: it is not specific to one format, so it ' +
-                                'belongs in a layer above them that several formats can share.'
+                                'belongs in a layer above them that several formats can share.  JPEG is ',
+                                'the one exception: it is lossy, so its decode and encode halves are ',
+                                'asserted within a tolerance rather than for equality.'
                             ),
                             CodeFragment.create({
                                 code: `; JSON in, statistics out, all in Menai.
