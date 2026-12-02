@@ -837,6 +837,24 @@ pre {
     color: var(--code-color);
 }
 
+/*
+ * Code inside a heading.  The 14px above is an absolute size, so it would
+ * swamp a heading's own, much larger, size.  Inherit the heading's size
+ * instead and only swap the typeface.  The line-height is set explicitly
+ * because a monospace face has a different default line box from 'Lalezar',
+ * and inheriting the heading's tight line-height would let the code's
+ * ascenders and descenders overlap the lines above and below.
+ */
+.app .main .content .container h1 code,
+.app .main .content .container h2 code,
+.app .main .content .container h3 code,
+.app .main .content .container h4 code,
+.app .main .content .container h5 code,
+.app .main .content .container h6 code {
+    font-size: inherit;
+    line-height: 1.15;
+}
+
 .app .main .content .container pre {
     background-color: var(--pre-bg-color);
     padding: 8px;

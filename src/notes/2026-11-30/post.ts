@@ -49,7 +49,7 @@ function notesArticle_2026_11_30(): VElement[] {
             )
         ),
         h('section', {},
-            h('h2', {}, h('code', {}, 'bytes'), ' opcode'),
+            h('h2', {}, 'bytes opcodes'),
             h('p', {},
                 'The ',
                 h('code', {}, 'bytes'),
