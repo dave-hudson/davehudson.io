@@ -36,7 +36,7 @@ function notesArticle_2026_12_02(): VElement[] {
                 'particular we end up doing 2 writes to memory.'
             ),
             h('p', {},
-                'Our "None" object is not unboxed so it doesn\'t need a reference count, so it has ',
+                'Our "None" object is now unboxed so it doesn\'t need a reference count, so it has ',
                 'become possible to move a register\'s contents to another register or into a data ',
                 'structure and simply overwrite the original register with "None".  Doing this doesn\'t ',
                 'require a reference count change and is thus less expensive.'
