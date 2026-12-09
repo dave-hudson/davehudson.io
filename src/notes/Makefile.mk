@@ -117,3 +117,4 @@ include src/notes/2026-11-23/Makefile.mk
 include src/notes/2026-11-25/Makefile.mk
 include src/notes/2026-11-30/Makefile.mk
 include src/notes/2026-12-02/Makefile.mk
+include src/notes/2026-12-09/Makefile.mk
